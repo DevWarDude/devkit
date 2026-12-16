@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 
 import {
@@ -13,6 +14,8 @@ import {
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { CommandPalette } from "@/components/shared/command-palette";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+import { tools } from "@/config/tools";
 import { cn } from "@/lib/utils";
 
 import { AppSidebar } from "./app-sidebar";
@@ -23,7 +26,39 @@ type AppShellProps = {
 };
 
 export function AppShell({ children }: AppShellProps) {
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useWorkspaceStore((state) => state.sidebarCollapsed);
+
+  const toggleSidebar = useWorkspaceStore((state) => state.toggleSidebar);
+
+  const pathname = usePathname();
+
+  useEffect(() => {
+    let active = true;
+
+    async function syncWorkspace() {
+      if (!useWorkspaceStore.persist.hasHydrated()) {
+        await useWorkspaceStore.persist.rehydrate();
+      }
+
+      if (!active || !pathname) return;
+
+      const normalize = (path: string) => path.replace(/\/+$/, "") || "/";
+
+      const currentTool = tools.find(
+        (tool) => tool.href && normalize(tool.href) === normalize(pathname),
+      );
+
+      if (currentTool) {
+        useWorkspaceStore.getState().recordVisit(currentTool.id);
+      }
+    }
+
+    void syncWorkspace();
+
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   const SidebarIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
@@ -92,7 +127,7 @@ export function AppShell({ children }: AppShellProps) {
 
             <button
               type="button"
-              onClick={() => setCollapsed((previous) => !previous)}
+              onClick={toggleSidebar}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               aria-expanded={!collapsed}
               aria-controls="desktop-sidebar"

@@ -1,5 +1,7 @@
 import { ArrowUpRight, ShieldCheck, Zap } from "lucide-react";
 import { toolGroups, tools } from "@/config/tools";
+import { FavoriteButton } from "@/components/shared/favorite-button";
+import { WorkspaceShortcuts } from "@/components/shared/workspace-shortcuts";
 import Link from "next/link";
 
 export default function Home() {
@@ -69,10 +71,14 @@ export default function Home() {
                       <Icon className="size-5" />
                     </div>
 
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="size-4 text-muted-foreground"
-                    />
+                    {tool.href ? (
+                      <FavoriteButton toolId={tool.id} toolName={tool.name} />
+                    ) : (
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-4 text-muted-foreground"
+                      />
+                    )}
                   </div>
 
                   <h3 className="font-medium">{tool.name}</h3>
@@ -99,6 +105,7 @@ export default function Home() {
           </div>
         </section>
       ))}
+      <WorkspaceShortcuts />
     </div>
   );
 }
