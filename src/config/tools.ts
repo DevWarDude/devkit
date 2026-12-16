@@ -76,8 +76,9 @@ export const toolGroups: ToolGroup[] = [
       {
         id: "url-encoder",
         name: "URL Encoder",
-        description: "Encode and decode URL components.",
+        description: "Encode and decode URLs and query parameter values.",
         icon: Link2,
+        href: "/tools/url-encoder",
       },
     ],
   },
