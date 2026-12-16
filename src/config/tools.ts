@@ -109,8 +109,10 @@ export const toolGroups: ToolGroup[] = [
       {
         id: "regex",
         name: "Regex Playground",
-        description: "Build and test regular expressions.",
+        description:
+          "Test patterns, highlight matches and inspect capture groups.",
         icon: Regex,
+        href: "/tools/regex",
       },
       {
         id: "timestamp",
