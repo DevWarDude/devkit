@@ -1,0 +1,129 @@
+import {
+  Braces,
+  FileCode,
+  Diff,
+  ShieldCheck,
+  Binary,
+  Link2,
+  Fingerprint,
+  Hash,
+  Regex,
+  Clock,
+  Palette,
+  CodeXml,
+  type LucideIcon,
+} from "lucide-react";
+
+type Tool = {
+  id: string;
+  name: string;
+  description: string;
+  icon: LucideIcon;
+};
+
+type ToolGroup = {
+  id: string;
+  name: string;
+  tools: Tool[];
+};
+
+export const toolGroups: ToolGroup[] = [
+  {
+    id: "data",
+    name: "Data tools",
+    tools: [
+      {
+        id: "json-formatter",
+        name: "JSON Formatter",
+        description: "Format, validate and minify JSON.",
+        icon: Braces,
+      },
+      {
+        id: "json-to-typescript",
+        name: "JSON to TypeScript",
+        description: "Convert JSON into TypeScript types.",
+        icon: FileCode,
+      },
+      {
+        id: "text-diff",
+        name: "Text Diff",
+        description: "Compare text and identify differences.",
+        icon: Diff,
+      },
+    ],
+  },
+  {
+    id: "encoding",
+    name: "Encoding & security",
+    tools: [
+      {
+        id: "jwt-decoder",
+        name: "JWT Decoder",
+        description: "Inspect JWT headers and payloads.",
+        icon: ShieldCheck,
+      },
+      {
+        id: "base64",
+        name: "Base64 Converter",
+        description: "Encode and decode Base64 strings.",
+        icon: Binary,
+      },
+      {
+        id: "url-encoder",
+        name: "URL Encoder",
+        description: "Encode and decode URL components.",
+        icon: Link2,
+      },
+    ],
+  },
+  {
+    id: "generators",
+    name: "Generators",
+    tools: [
+      {
+        id: "uuid-generator",
+        name: "UUID Generator",
+        description: "Generate unique identifiers.",
+        icon: Fingerprint,
+      },
+      {
+        id: "hash-generator",
+        name: "Hash Generator",
+        description: "Generate cryptographic hashes.",
+        icon: Hash,
+      },
+    ],
+  },
+  {
+    id: "utilities",
+    name: "Utilities",
+    tools: [
+      {
+        id: "regex",
+        name: "Regex Playground",
+        description: "Build and test regular expressions.",
+        icon: Regex,
+      },
+      {
+        id: "timestamp",
+        name: "Timestamp Converter",
+        description: "Convert Unix timestamps and dates.",
+        icon: Clock,
+      },
+      {
+        id: "color-converter",
+        name: "Color Converter",
+        description: "Convert between color formats.",
+        icon: Palette,
+      },
+      {
+        id: "css-playground",
+        name: "CSS Playground",
+        description: "Experiment with CSS properties.",
+        icon: CodeXml,
+      },
+    ],
+  },
+];
+
+export const tools = toolGroups.flatMap((group) => group.tools);
