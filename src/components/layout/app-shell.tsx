@@ -5,6 +5,7 @@ import { LayoutGrid, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { toolGroups } from "@/config/tools";
+import { CommandPalette } from "@/components/shared/command-palette";
 
 type AppShellProps = {
   children: ReactNode;
@@ -86,7 +87,10 @@ export function AppShell({ children }: AppShellProps) {
             Developer workspace
           </div>
 
-          <ThemeToggle />
+          <div className="flex items-center gap-3">
+            <CommandPalette />
+            <ThemeToggle />
+          </div>
         </header>
 
         <main className="flex-1">{children}</main>
