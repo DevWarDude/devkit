@@ -71,6 +71,7 @@ export const toolGroups: ToolGroup[] = [
         name: "Base64 Converter",
         description: "Encode and decode Base64 strings.",
         icon: Binary,
+        href: "/tools/base64",
       },
       {
         id: "url-encoder",
