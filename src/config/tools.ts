@@ -117,8 +117,9 @@ export const toolGroups: ToolGroup[] = [
       {
         id: "timestamp",
         name: "Timestamp Converter",
-        description: "Convert Unix timestamps and dates.",
+        description: "Convert Unix timestamps, ISO dates, UTC and local time.",
         icon: Clock,
+        href: "/tools/timestamp",
       },
       {
         id: "color-converter",
