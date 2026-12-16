@@ -50,8 +50,9 @@ export const toolGroups: ToolGroup[] = [
       {
         id: "text-diff",
         name: "Text Diff",
-        description: "Compare text and identify differences.",
+        description: "Compare text and identify additions and deletions.",
         icon: Diff,
+        href: "/tools/text-diff",
       },
     ],
   },
