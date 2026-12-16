@@ -1,99 +1,119 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { LayoutGrid, ShieldCheck } from "lucide-react";
+
+import {
+  PanelLeftClose,
+  PanelLeftOpen,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react";
 
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { toolGroups } from "@/config/tools";
 import { CommandPalette } from "@/components/shared/command-palette";
+import { cn } from "@/lib/utils";
+
+import { AppSidebar } from "./app-sidebar";
+import { MobileNavigation } from "./mobile-navigation";
 
 type AppShellProps = {
   children: ReactNode;
 };
 
 export function AppShell({ children }: AppShellProps) {
+  const [collapsed, setCollapsed] = useState(false);
+
+  const SidebarIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-sidebar-border bg-sidebar lg:flex">
-        <div className="flex h-18 items-center border-b border-sidebar-border px-5">
-          <Logo />
+    <div
+      className={cn(
+        "min-h-dvh lg:grid",
+        collapsed
+          ? "lg:grid-cols-[64px_minmax(0,1fr)]"
+          : "lg:grid-cols-[248px_minmax(0,1fr)]",
+      )}
+    >
+      {/* Desktop sidebar */}
+      <aside
+        id="desktop-sidebar"
+        className="sticky top-0 hidden h-dvh flex-col border-r border-sidebar-border bg-sidebar lg:flex"
+      >
+        <div
+          className={cn(
+            "flex h-18 shrink-0 items-center border-b border-sidebar-border",
+            collapsed ? "justify-center" : "px-5",
+          )}
+        >
+          {collapsed ? (
+            <Link
+              href="/"
+              aria-label="DevKit overview"
+              className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+            >
+              <Terminal className="size-5" />
+            </Link>
+          ) : (
+            <Logo />
+          )}
         </div>
 
-        <nav
-          aria-label="Main navigation"
-          className="flex-1 space-y-7 overflow-y-auto p-4"
+        <AppSidebar collapsed={collapsed} />
+
+        <div
+          className={cn(
+            "flex items-center gap-2 border-t border-sidebar-border p-5 text-xs text-muted-foreground",
+            collapsed && "justify-center px-0",
+          )}
+          title="Privacy-first by design"
         >
-          <Link
-            href="/"
-            className="flex items-center gap-3 rounded-lg bg-accent px-3 py-2.5 text-sm font-medium text-accent-foreground"
-          >
-            <LayoutGrid className="size-4" />
-            Overview
-          </Link>
+          <ShieldCheck className="size-4 shrink-0 text-emerald-500" />
 
-          {toolGroups.map((group) => (
-            <div key={group.id}>
-              <h2 className="mb-2 px-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                {group.name}
-              </h2>
-
-              <div className="space-y-1">
-                {group.tools.map((tool) => {
-                  const Icon = tool.icon;
-
-                  if (tool.href) {
-                    return (
-                      <Link
-                        key={tool.id}
-                        href={tool.href}
-                        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-                      >
-                        <Icon className="size-4 shrink-0" />
-                        <span>{tool.name}</span>
-                      </Link>
-                    );
-                  }
-
-                  return (
-                    <div
-                      key={tool.id}
-                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground"
-                    >
-                      <Icon className="size-4 shrink-0" />
-                      <span>{tool.name}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-
-        <div className="border-t border-sidebar-border p-5">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <ShieldCheck className="size-4 text-emerald-500" />
+          <span className={cn(collapsed && "sr-only")}>
             Privacy-first by design
-          </div>
+          </span>
         </div>
       </aside>
 
+      {/* Main application */}
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-20 flex h-18 items-center justify-between border-b border-border bg-background/90 px-5 backdrop-blur lg:px-8">
-          <div className="lg:hidden">
-            <Logo />
+        <header className="sticky top-0 z-20 flex h-18 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <MobileNavigation />
+
+            <Link
+              href="/"
+              className="text-base font-semibold tracking-tight lg:hidden"
+            >
+              DevKit
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setCollapsed((previous) => !previous)}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={!collapsed}
+              aria-controls="desktop-sidebar"
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="hidden size-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:flex"
+            >
+              <SidebarIcon className="size-4" />
+            </button>
+
+            <span className="hidden text-sm font-medium lg:block">
+              Developer workspace
+            </span>
           </div>
 
-          <div className="hidden text-sm font-medium lg:block">
-            Developer workspace
-          </div>
-
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2">
             <CommandPalette />
             <ThemeToggle />
           </div>
         </header>
 
-        <main className="flex-1">{children}</main>
+        <main className="min-w-0 flex-1">{children}</main>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 text-xs text-muted-foreground lg:px-8">
           <span>DevKit — Less switching. More building.</span>
