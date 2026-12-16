@@ -19,6 +19,7 @@ type Tool = {
   name: string;
   description: string;
   icon: LucideIcon;
+  href?: string;
 };
 
 type ToolGroup = {

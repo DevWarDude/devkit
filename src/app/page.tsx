@@ -1,5 +1,6 @@
 import { ArrowUpRight, ShieldCheck, Zap } from "lucide-react";
 import { toolGroups, tools } from "@/config/tools";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -15,21 +16,16 @@ export default function Home() {
         </h1>
 
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Everything you need. Right where you need it.
-          A collection of everyday development utilities
-          designed to run directly in your browser.
+          Everything you need. Right where you need it. A collection of everyday
+          development utilities designed to run directly in your browser.
         </p>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-border bg-card p-5">
-          <p className="text-sm text-muted-foreground">
-            Planned tools
-          </p>
+          <p className="text-sm text-muted-foreground">Planned tools</p>
 
-          <p className="mt-2 text-3xl font-semibold">
-            {tools.length}
-          </p>
+          <p className="mt-2 text-3xl font-semibold">{tools.length}</p>
 
           <p className="mt-2 text-xs text-muted-foreground">
             Across {toolGroups.length} categories
@@ -42,8 +38,7 @@ export default function Home() {
           <p className="font-medium">Privacy first</p>
 
           <p className="mt-2 text-sm text-muted-foreground">
-            Designed to process your data locally.
-            No account required.
+            Designed to process your data locally. No account required.
           </p>
         </div>
       </section>
@@ -80,17 +75,24 @@ export default function Home() {
                     />
                   </div>
 
-                  <h3 className="font-medium">
-                    {tool.name}
-                  </h3>
+                  <h3 className="font-medium">{tool.name}</h3>
 
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {tool.description}
                   </p>
 
-                  <span className="mt-4 inline-block text-xs text-muted-foreground">
-                    Coming soon
-                  </span>
+                  {tool.href ? (
+                    <Link
+                      href={tool.href}
+                      className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
+                    >
+                      Open tool →
+                    </Link>
+                  ) : (
+                    <span className="mt-4 inline-block text-xs text-muted-foreground">
+                      Coming soon
+                    </span>
+                  )}
                 </article>
               );
             })}

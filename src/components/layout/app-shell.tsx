@@ -40,6 +40,19 @@ export function AppShell({ children }: AppShellProps) {
                 {group.tools.map((tool) => {
                   const Icon = tool.icon;
 
+                  if (tool.href) {
+                    return (
+                      <Link
+                        key={tool.id}
+                        href={tool.href}
+                        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                      >
+                        <Icon className="size-4 shrink-0" />
+                        <span>{tool.name}</span>
+                      </Link>
+                    );
+                  }
+
                   return (
                     <div
                       key={tool.id}
@@ -76,9 +89,7 @@ export function AppShell({ children }: AppShellProps) {
           <ThemeToggle />
         </header>
 
-        <main className="flex-1">
-          {children}
-        </main>
+        <main className="flex-1">{children}</main>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 text-xs text-muted-foreground lg:px-8">
           <span>DevKit — Less switching. More building.</span>
