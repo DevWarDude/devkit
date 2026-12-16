@@ -132,8 +132,9 @@ export const toolGroups: ToolGroup[] = [
       {
         id: "css-playground",
         name: "CSS Playground",
-        description: "Experiment with CSS properties.",
+        description: "Experiment with CSS properties and live previews.",
         icon: CodeXml,
+        href: "/tools/css-playground",
       },
     ],
   },
