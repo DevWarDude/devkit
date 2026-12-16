@@ -125,8 +125,9 @@ export const toolGroups: ToolGroup[] = [
       {
         id: "color-converter",
         name: "Color Converter",
-        description: "Convert between color formats.",
+        description: "Convert HEX, RGB and HSL color formats.",
         icon: Palette,
+        href: "/tools/color-converter",
       },
       {
         id: "css-playground",
