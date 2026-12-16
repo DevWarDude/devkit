@@ -96,6 +96,7 @@ export const toolGroups: ToolGroup[] = [
         name: "Hash Generator",
         description: "Generate cryptographic hashes.",
         icon: Hash,
+        href: "/tools/hash-generator",
       },
     ],
   },
