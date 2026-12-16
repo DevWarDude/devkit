@@ -89,6 +89,7 @@ export const toolGroups: ToolGroup[] = [
         name: "UUID Generator",
         description: "Generate unique identifiers.",
         icon: Fingerprint,
+        href: "/tools/uuid-generator",
       },
       {
         id: "hash-generator",
