@@ -38,12 +38,14 @@ export const toolGroups: ToolGroup[] = [
         name: "JSON Formatter",
         description: "Format, validate and minify JSON.",
         icon: Braces,
+        href: "/tools/json-formatter",
       },
       {
         id: "json-to-typescript",
         name: "JSON to TypeScript",
         description: "Convert JSON into TypeScript types.",
         icon: FileCode,
+        href: "/tools/json-to-typescript",
       },
       {
         id: "text-diff",
@@ -62,6 +64,7 @@ export const toolGroups: ToolGroup[] = [
         name: "JWT Decoder",
         description: "Inspect JWT headers and payloads.",
         icon: ShieldCheck,
+        href: "/tools/jwt-decoder",
       },
       {
         id: "base64",
