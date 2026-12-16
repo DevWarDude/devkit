@@ -1,4 +1,4 @@
-import { applyEdits, createScanner, format, SyntaxKind } from "jsonc-parser";
+import { applyEdits, createScanner, format } from "jsonc-parser";
 
 export type Indentation = 2 | 4;
 
@@ -35,9 +35,16 @@ export function minifyJson(input: string): string {
   const scanner = createScanner(input, true);
   const tokens: string[] = [];
 
-  while (scanner.scan() !== SyntaxKind.EOF) {
-    const offset = scanner.getTokenOffset();
+  while (true) {
+    scanner.scan();
+
     const length = scanner.getTokenLength();
+
+    if (length === 0) {
+      break;
+    }
+
+    const offset = scanner.getTokenOffset();
 
     tokens.push(input.slice(offset, offset + length));
   }

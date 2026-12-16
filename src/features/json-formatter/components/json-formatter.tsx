@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Braces, Copy, Trash2 } from "lucide-react";
+import { CodeEditor } from "@/components/editor/code-editor";
 
 import { Button } from "@/components/ui/button";
 
@@ -124,18 +125,15 @@ export function JsonFormatter() {
             </Button>
           </div>
 
-          <textarea
-            id="json-input"
+          <CodeEditor
+            label="JSON input"
+            language="json"
             value={input}
-            onChange={(event) => {
-              setInput(event.target.value);
+            onChange={(value) => {
+              setInput(value);
               setOutput("");
               setFeedback(null);
             }}
-            placeholder="Paste your JSON here..."
-            spellCheck={false}
-            maxLength={250_000}
-            className="h-[420px] w-full resize-y bg-transparent p-4 font-mono text-sm leading-relaxed focus-visible:outline-2 focus-visible:outline-ring"
           />
         </div>
 
@@ -156,13 +154,11 @@ export function JsonFormatter() {
             </Button>
           </div>
 
-          <textarea
-            id="json-output"
+          <CodeEditor
+            label="JSON output"
+            language="json"
             value={output}
             readOnly
-            spellCheck={false}
-            placeholder="Your processed JSON will appear here..."
-            className="h-[420px] w-full resize-y bg-transparent p-4 font-mono text-sm leading-relaxed focus-visible:outline-2 focus-visible:outline-ring"
           />
         </div>
       </section>
