@@ -239,7 +239,9 @@ To preview the static build locally:
 python3 -m http.server 4173 --bind 127.0.0.1 --directory out
 ```
 
-Open `http://127.0.0.1:4173` in your browser.
+Open `http://127.0.0.1:4173` in your browser.SITE_URL
+
+**Live Demo:** [DevKit](https://devkit.wardude.workers.dev)
 
 ## Deployment
 
