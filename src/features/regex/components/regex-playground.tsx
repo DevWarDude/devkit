@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { Regex, Play, Square, Copy, Trash2, LoaderCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { FavoriteButton } from "@/components/shared/favorite-button";
 import { cn } from "@/lib/utils";
 
 import { runRegex, type RegexResult } from "../lib/run-regex";

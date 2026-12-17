@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Braces, Copy, Trash2 } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 import { CodeEditor } from "@/components/editor/code-editor";
 
 import { Button } from "@/components/ui/button";

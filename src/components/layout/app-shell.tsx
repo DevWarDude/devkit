@@ -71,6 +71,12 @@ export function AppShell({ children }: AppShellProps) {
           : "lg:grid-cols-[248px_minmax(0,1fr)]",
       )}
     >
+      <a
+        href="#main-content"
+        className="sr-only z-[100] rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+      >
+        Skip to main content
+      </a>
       {/* Desktop sidebar */}
       <aside
         id="desktop-sidebar"
@@ -148,7 +154,9 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
+          {children}
+        </main>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 text-xs text-muted-foreground lg:px-8">
           <span>DevKit — Less switching. More building.</span>
