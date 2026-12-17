@@ -1,6 +1,6 @@
 {
   "name": "devkit",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -62,5 +62,7 @@
     "monaco-editor": {
       "dompurify": "3.5.1"
     }
-  }
+  },
+  "description": " A privacy-focused browser-based workspace featuring 12 essential developer tools.",
+  "author": "WarDude"
 }
