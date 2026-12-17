@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 
 import { Regex, Play, Square, Copy, Trash2, LoaderCircle } from "lucide-react";
 
+import { toast } from "sonner";
+
 import { Button } from "@/components/ui/button";
+import { ToolHeader } from "@/components/shared/tool-header";
 import { cn } from "@/lib/utils";
 
 import { runRegex, type RegexResult } from "../lib/run-regex";
-
 import { RegexResults } from "./regex-results";
-import { ToolHeader } from "@/components/shared/tool-header";
-import { ToolStatus } from "@/components/shared/tool-status";
 
 const FLAGS = [
   { value: "g", description: "Global search" },
@@ -40,10 +40,7 @@ export function RegexPlayground() {
 
   const [pending, setPending] = useState(false);
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const activeRun = useRef<AbortController | null>(null);
 
@@ -67,7 +64,7 @@ export function RegexPlayground() {
   function resetResults() {
     cancelRun();
     setResult(null);
-    setFeedback(null);
+    setErrorMessage(null);
   }
 
   function updatePattern(value: string) {
@@ -97,7 +94,7 @@ export function RegexPlayground() {
 
     setPending(true);
     setResult(null);
-    setFeedback(null);
+    setErrorMessage(null);
 
     try {
       const response = await runRegex(
@@ -113,22 +110,27 @@ export function RegexPlayground() {
 
       setResult(response);
 
-      setFeedback({
-        message: response.limited
-          ? `${response.matches.length} matches displayed. Result limit reached.`
-          : `${response.matches.length} matches found.`,
-        error: false,
-      });
+      const matchCount = response.matches.length;
+
+      if (response.limited) {
+        toast.warning("Result limit reached.", {
+          description: `${matchCount} matches displayed.`,
+        });
+      } else {
+        toast.success(
+          `${matchCount} ${matchCount === 1 ? "match" : "matches"} found.`,
+        );
+      }
     } catch (error) {
       if (activeRun.current !== controller) return;
 
-      setFeedback({
-        message:
-          error instanceof Error
-            ? error.message
-            : "Unable to evaluate regular expression.",
-        error: true,
-      });
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to evaluate regular expression.",
+      );
+
+      toast.error("Unable to evaluate regular expression.");
     } finally {
       if (activeRun.current === controller) {
         activeRun.current = null;
@@ -138,12 +140,11 @@ export function RegexPlayground() {
   }
 
   function stop() {
+    if (!activeRun.current) return;
+
     cancelRun();
 
-    setFeedback({
-      message: "Evaluation stopped.",
-      error: false,
-    });
+    toast.info("Evaluation stopped.");
   }
 
   function loadExample() {
@@ -168,18 +169,11 @@ export function RegexPlayground() {
     try {
       await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
 
-      setFeedback({
-        message: "Results copied to clipboard.",
-        error: false,
-      });
+      toast.success("Results copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy results.",
-        error: true,
-      });
+      toast.error("Unable to copy results.");
     }
   }
-
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
@@ -321,6 +315,25 @@ export function RegexPlayground() {
       </section>
 
       {/* Results */}
+      {errorMessage && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {errorMessage}
+        </div>
+      )}
+
+      {result?.limited && (
+        <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-sm text-amber-700 dark:text-amber-400">
+          Result limit reached. Only {result.matches.length} matches are
+          displayed.
+        </div>
+      )}
+
+      <p role="status" className="sr-only">
+        {pending ? "Evaluating regular expression..." : ""}
+      </p>
       {result ? (
         <RegexResults text={text} result={result} />
       ) : (
@@ -336,21 +349,9 @@ export function RegexPlayground() {
           </p>
         </section>
       )}
-
-      {/* Status */}
-      <ToolStatus
-        message={pending ? "Evaluating..." : (feedback?.message ?? "Ready")}
-        tone={
-          pending
-            ? "neutral"
-            : feedback?.error
-              ? "error"
-              : feedback
-                ? "success"
-                : "neutral"
-        }
-        detail="Isolated worker execution"
-      />
+      <p className="text-right text-xs text-muted-foreground">
+        Isolated worker execution · No data uploaded
+      </p>
     </div>
   );
 }

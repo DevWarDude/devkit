@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { Copy, Trash2 } from "lucide-react";
-import { CodeEditor } from "@/components/editor/code-editor";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { CodeEditor } from "@/components/editor/code-editor";
 import { CodeViewer } from "@/components/editor/code-viewer";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 import {
   formatJson,
@@ -13,63 +15,65 @@ import {
   validateJson,
   type Indentation,
 } from "../lib/json-utils";
-import { ToolHeader } from "@/components/shared/tool-header";
 
 export function JsonFormatter() {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [indentation, setIndentation] = useState<Indentation>(2);
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  function updateInput(value: string) {
+    setInput(value);
+    setOutput("");
+    setErrorMessage(null);
+  }
 
   function run(action: "format" | "minify" | "validate") {
-    try {
-      if (action === "format") {
-        setOutput(formatJson(input, indentation));
-      } else if (action === "minify") {
-        setOutput(minifyJson(input));
-      } else {
-        validateJson(input);
-      }
+    setErrorMessage(null);
 
-      setFeedback({
-        message: "Valid JSON",
-        error: false,
-      });
+    try {
+      switch (action) {
+        case "format":
+          setOutput(formatJson(input, indentation));
+          toast.success("JSON formatted successfully.");
+          break;
+
+        case "minify":
+          setOutput(minifyJson(input));
+          toast.success("JSON minified successfully.");
+          break;
+
+        case "validate":
+          validateJson(input);
+          toast.success("Valid JSON.");
+          break;
+      }
     } catch (error) {
       setOutput("");
 
-      setFeedback({
-        message:
-          error instanceof Error ? error.message : "Unable to process JSON.",
-        error: true,
-      });
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to process JSON.",
+      );
+
+      toast.error("Unable to process JSON.");
     }
   }
 
   async function copyOutput() {
+    if (!output) return;
+
     try {
       await navigator.clipboard.writeText(output);
 
-      setFeedback({
-        message: "Copied to clipboard.",
-        error: false,
-      });
+      toast.success("Copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy output.",
-        error: true,
-      });
+      toast.error("Unable to copy output.");
     }
   }
 
   function clear() {
-    setInput("");
-    setOutput("");
-    setFeedback(null);
+    updateInput("");
   }
 
   return (
@@ -79,6 +83,7 @@ export function JsonFormatter() {
         description="Format, validate and minify JSON with an interactive code editor, directly in your browser."
       />
 
+      {/* Actions */}
       <section className="flex flex-wrap items-center gap-3">
         <Button onClick={() => run("format")}>Format</Button>
 
@@ -105,7 +110,16 @@ export function JsonFormatter() {
         </label>
       </section>
 
+      {/* Persistent validation error */}
+      {errorMessage && (
+        <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
+          {errorMessage}
+        </div>
+      )}
+
+      {/* Editors */}
       <section className="grid gap-4 xl:grid-cols-2">
+        {/* Input */}
         <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
           <div className="flex h-14 items-center justify-between border-b border-border px-4">
             <span className="text-sm font-medium">Input</span>
@@ -120,14 +134,11 @@ export function JsonFormatter() {
             label="JSON input"
             language="json"
             value={input}
-            onChange={(value) => {
-              setInput(value);
-              setOutput("");
-              setFeedback(null);
-            }}
+            onChange={updateInput}
           />
         </div>
 
+        {/* Output */}
         <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
           <div className="flex h-14 items-center justify-between border-b border-border px-4">
             <span className="text-sm font-medium">Output</span>
@@ -151,24 +162,10 @@ export function JsonFormatter() {
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            feedback?.error
-              ? "text-red-500"
-              : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {feedback?.message ?? "Ready"}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      {/* Privacy indicator */}
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }

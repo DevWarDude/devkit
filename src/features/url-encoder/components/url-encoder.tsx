@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Link2, ArrowRight, ArrowLeftRight, Copy, Trash2 } from "lucide-react";
+import { ArrowRight, ArrowLeftRight, Copy, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { FavoriteButton } from "@/components/shared/favorite-button";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 import { encodeUrl, decodeUrl, type UrlEncodingMode } from "../lib/url-utils";
-import { ToolHeader } from "@/components/shared/tool-header";
 
 type Operation = "encode" | "decode";
 
@@ -31,14 +31,11 @@ export function UrlEncoder() {
 
   const [mode, setMode] = useState<UrlEncodingMode>("component");
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   function resetOutput() {
     setOutput(null);
-    setFeedback(null);
+    setErrorMessage(null);
   }
 
   function updateInput(value: string) {
@@ -47,6 +44,8 @@ export function UrlEncoder() {
   }
 
   function convert() {
+    setErrorMessage(null);
+
     try {
       const result =
         operation === "encode"
@@ -55,21 +54,23 @@ export function UrlEncoder() {
 
       setOutput(result);
 
-      setFeedback({
-        message:
-          operation === "encode"
-            ? "Input encoded successfully."
-            : "Input decoded successfully.",
-        error: false,
-      });
+      toast.success(
+        operation === "encode"
+          ? "Input encoded successfully."
+          : "Input decoded successfully.",
+      );
     } catch (error) {
       setOutput(null);
 
-      setFeedback({
-        message:
-          error instanceof Error ? error.message : "Unable to process input.",
-        error: true,
-      });
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to process input.",
+      );
+
+      toast.error(
+        operation === "encode"
+          ? "Unable to encode input."
+          : "Unable to decode input.",
+      );
     }
   }
 
@@ -95,35 +96,19 @@ export function UrlEncoder() {
     try {
       await navigator.clipboard.writeText(output);
 
-      setFeedback({
-        message: "Copied to clipboard.",
-        error: false,
-      });
+      toast.success("Copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy output.",
-        error: true,
-      });
+      toast.error("Unable to copy output.");
     }
   }
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <Link2 className="size-6" />
-          </div>
-
-          <FavoriteButton toolId="url-encoder" toolName="URL Encoder" />
-        </div>
-
-        <ToolHeader
-          toolId="url-encoder"
-          description="Encode and decode URLs, URI components and form values safely and accurately."
-        />
-      </section>
+      <ToolHeader
+        toolId="url-encoder"
+        description="Encode and decode URLs, URI components and form values safely and accurately."
+      />
 
       {/* Configuration */}
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
@@ -199,6 +184,14 @@ export function UrlEncoder() {
           Load example
         </Button>
       </section>
+      {errorMessage && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {errorMessage}
+        </div>
+      )}
 
       {/* Input and output */}
       <section className="grid gap-4 xl:grid-cols-2">
@@ -274,25 +267,9 @@ export function UrlEncoder() {
         </p>
       </section>
 
-      {/* Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            feedback?.error
-              ? "text-red-500"
-              : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {feedback?.message ?? "Ready"}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }

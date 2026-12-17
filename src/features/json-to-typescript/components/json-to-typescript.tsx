@@ -7,6 +7,7 @@ import { CodeEditor } from "@/components/editor/code-editor";
 import { CodeViewer } from "@/components/editor/code-viewer";
 import { generateTypeScript } from "../lib/type-generator";
 import { ToolHeader } from "@/components/shared/tool-header";
+import { toast } from "sonner";
 
 const EXAMPLE_JSON = JSON.stringify(
   {
@@ -27,56 +28,47 @@ export function JsonToTypeScript() {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   function updateInput(value: string) {
     setInput(value);
     setOutput("");
-    setFeedback(null);
+    setErrorMessage(null);
   }
 
   function convert() {
+    setErrorMessage(null);
+
     try {
       const result = generateTypeScript(input);
 
       setOutput(result);
 
-      setFeedback({
-        message: "TypeScript generated successfully.",
-        error: false,
-      });
+      toast.success("TypeScript generated successfully.");
     } catch (error) {
       setOutput("");
 
-      setFeedback({
-        message:
-          error instanceof Error
-            ? error.message
-            : "Unable to generate TypeScript.",
-        error: true,
-      });
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to generate TypeScript.",
+      );
+
+      toast.error("Unable to generate TypeScript.");
     }
   }
 
   async function copyOutput() {
+    if (!output) return;
+
     try {
       await navigator.clipboard.writeText(output);
 
-      setFeedback({
-        message: "Copied to clipboard.",
-        error: false,
-      });
+      toast.success("Copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy output.",
-        error: true,
-      });
+      toast.error("Unable to copy output.");
     }
   }
-
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       <ToolHeader
@@ -94,6 +86,15 @@ export function JsonToTypeScript() {
           Load example
         </Button>
       </section>
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+          >
+            {errorMessage}
+          </div>
+        )}
 
       <section className="grid gap-4 xl:grid-cols-2">
         {/* JSON input */}
@@ -114,6 +115,8 @@ export function JsonToTypeScript() {
             onChange={updateInput}
           />
         </div>
+
+
 
         {/* TypeScript output */}
         <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
@@ -139,24 +142,9 @@ export function JsonToTypeScript() {
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            feedback?.error
-              ? "text-red-500"
-              : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {feedback?.message ?? "Ready"}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }

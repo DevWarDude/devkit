@@ -1,50 +1,47 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldCheck, ShieldAlert, Copy, Trash2 } from "lucide-react";
+import { ShieldAlert, Copy, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { CodeEditor } from "@/components/editor/code-editor";
-import { FavoriteButton } from "@/components/shared/favorite-button";
-
-import { decodeJwt, type DecodedJwt } from "../lib/decode-jwt";
 import { ToolHeader } from "@/components/shared/tool-header";
 
+import { decodeJwt, type DecodedJwt } from "../lib/decode-jwt";
 const EXAMPLE_TOKEN = "eyJhbGciOiJub25lIn0.eyJzdWIiOiIxMjMifQ.";
 
 export function JwtDecoder() {
   const [input, setInput] = useState("");
   const [decoded, setDecoded] = useState<DecodedJwt | null>(null);
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   function updateInput(value: string) {
     setInput(value);
     setDecoded(null);
-    setFeedback(null);
+    setErrorMessage(null);
   }
 
   function decode() {
+    setErrorMessage(null);
+
     try {
       const result = decodeJwt(input);
 
       setDecoded(result);
 
-      setFeedback({
-        message: "Token decoded successfully. Not verified.",
-        error: false,
+      toast.success("Token decoded successfully.", {
+        description: "The token has not been verified.",
       });
     } catch (error) {
       setDecoded(null);
 
-      setFeedback({
-        message:
-          error instanceof Error ? error.message : "Unable to decode token.",
-        error: true,
-      });
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to decode token.",
+      );
+
+      toast.error("Unable to decode token.");
     }
   }
 
@@ -52,34 +49,18 @@ export function JwtDecoder() {
     try {
       await navigator.clipboard.writeText(value);
 
-      setFeedback({
-        message: "Copied to clipboard.",
-        error: false,
-      });
+      toast.success("Copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy content.",
-        error: true,
-      });
+      toast.error("Unable to copy content.");
     }
   }
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <ShieldCheck className="size-6" />
-          </div>
-
-          <FavoriteButton toolId="jwt-decoder" toolName="JWT Decoder" />
-        </div>
-
-        <ToolHeader
-          toolId="jwt-decoder"
-          description="Decode JSON Web Tokens and inspect their headers, payloads and signature segments without uploading sensitive data."
-        />
-      </section>
+      <ToolHeader
+        toolId="jwt-decoder"
+        description="Decode JSON Web Tokens and inspect their headers, payloads and signature segments without uploading sensitive data."
+      />
 
       {/* Security notice */}
       <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
@@ -130,6 +111,14 @@ export function JwtDecoder() {
           className="h-44 w-full resize-y bg-transparent p-4 font-mono text-sm leading-relaxed focus-visible:outline-2 focus-visible:outline-ring"
         />
       </section>
+      {errorMessage && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {errorMessage}
+        </div>
+      )}
 
       {/* Decoded result */}
       {decoded && (
@@ -201,18 +190,9 @@ export function JwtDecoder() {
         </>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={feedback?.error ? "text-red-500" : "text-muted-foreground"}
-        >
-          {feedback?.message ?? "Ready"}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }

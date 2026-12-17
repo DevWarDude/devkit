@@ -2,44 +2,42 @@
 
 import { useState } from "react";
 import { Fingerprint, Copy, RefreshCw, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FavoriteButton } from "@/components/shared/favorite-button";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 import { generateUuids, MAX_UUID_COUNT } from "../lib/generate-uuid";
-import { ToolHeader } from "@/components/shared/tool-header";
 
 export function UuidGenerator() {
   const [count, setCount] = useState("1");
   const [uppercase, setUppercase] = useState(false);
   const [uuids, setUuids] = useState<string[]>([]);
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const formattedUuids = uuids.map((uuid) =>
     uppercase ? uuid.toUpperCase() : uuid,
   );
 
   function generate() {
+    setErrorMessage(null);
+
     try {
       const result = generateUuids(Number(count));
 
       setUuids(result);
 
-      setFeedback({
-        message: `${result.length} UUID${result.length === 1 ? "" : "s"} generated successfully.`,
-        error: false,
-      });
+      toast.success(
+        `${result.length} UUID${result.length === 1 ? "" : "s"} generated successfully.`,
+      );
     } catch (error) {
-      setFeedback({
-        message:
-          error instanceof Error ? error.message : "Unable to generate UUIDs.",
-        error: true,
-      });
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to generate UUIDs.",
+      );
+
+      toast.error("Unable to generate UUIDs.");
     }
   }
 
@@ -47,40 +45,23 @@ export function UuidGenerator() {
     try {
       await navigator.clipboard.writeText(value);
 
-      setFeedback({
-        message: "Copied to clipboard.",
-        error: false,
-      });
+      toast.success("Copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy UUID.",
-        error: true,
-      });
+      toast.error("Unable to copy UUID.");
     }
   }
 
   function clear() {
     setUuids([]);
-    setFeedback(null);
+    setErrorMessage(null);
   }
-
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <Fingerprint className="size-6" />
-          </div>
-
-          <FavoriteButton toolId="uuid-generator" toolName="UUID Generator" />
-        </div>
-
-        <ToolHeader
-          toolId="uuid-generator"
-          description="Generate cryptographically secure UUID v4 identifiers individually or in batches."
-        />
-      </section>
+      <ToolHeader
+        toolId="uuid-generator"
+        description="Generate cryptographically secure UUID v4 identifiers individually or in batches."
+      />
 
       {/* Configuration */}
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
@@ -111,7 +92,10 @@ export function UuidGenerator() {
               max={MAX_UUID_COUNT}
               step={1}
               value={count}
-              onChange={(event) => setCount(event.target.value)}
+              onChange={(event) => {
+                setCount(event.target.value);
+                setErrorMessage(null);
+              }}
             />
           </div>
 
@@ -139,6 +123,14 @@ export function UuidGenerator() {
             <RefreshCw className="size-4" />
             Generate UUIDs
           </Button>
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mt-4 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+            >
+              {errorMessage}
+            </div>
+          )}
         </div>
       </section>
 
@@ -215,25 +207,9 @@ export function UuidGenerator() {
         )}
       </section>
 
-      {/* Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            feedback?.error
-              ? "text-red-500"
-              : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {feedback?.message ?? "Ready"}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }

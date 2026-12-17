@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Hash, Copy, RefreshCw, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { FavoriteButton } from "@/components/shared/favorite-button";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 import {
   generateHash,
@@ -12,7 +13,6 @@ import {
   type HashAlgorithm,
   type HashResult,
 } from "../lib/generate-hash";
-import { ToolHeader } from "@/components/shared/tool-header";
 
 type OutputFormat = "hex" | "base64";
 
@@ -25,23 +25,20 @@ export function HashGenerator() {
   const [result, setResult] = useState<HashResult | null>(null);
   const [pending, setPending] = useState(false);
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const output = result?.[outputFormat] ?? "";
 
   function updateInput(value: string) {
     setInput(value);
     setResult(null);
-    setFeedback(null);
+    setErrorMessage(null);
   }
 
   function updateAlgorithm(value: HashAlgorithm) {
     setAlgorithm(value);
     setResult(null);
-    setFeedback(null);
+    setErrorMessage(null);
   }
 
   async function generate() {
@@ -49,23 +46,20 @@ export function HashGenerator() {
 
     setPending(true);
     setResult(null);
-    setFeedback(null);
+    setErrorMessage(null);
 
     try {
       const hash = await generateHash(input, algorithm);
 
       setResult(hash);
 
-      setFeedback({
-        message: `${algorithm} hash generated successfully.`,
-        error: false,
-      });
+      toast.success(`${algorithm} hash generated successfully.`);
     } catch (error) {
-      setFeedback({
-        message:
-          error instanceof Error ? error.message : "Unable to generate hash.",
-        error: true,
-      });
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to generate hash.",
+      );
+
+      toast.error("Unable to generate hash.");
     } finally {
       setPending(false);
     }
@@ -77,41 +71,24 @@ export function HashGenerator() {
     try {
       await navigator.clipboard.writeText(output);
 
-      setFeedback({
-        message: "Copied to clipboard.",
-        error: false,
-      });
+      toast.success("Copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy hash.",
-        error: true,
-      });
+      toast.error("Unable to copy hash.");
     }
   }
 
   function clear() {
     setInput("");
     setResult(null);
-    setFeedback(null);
+    setErrorMessage(null);
   }
-
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <Hash className="size-6" />
-          </div>
-
-          <FavoriteButton toolId="hash-generator" toolName="Hash Generator" />
-        </div>
-
-        <ToolHeader
-          toolId="hash-generator"
-          description="Generate SHA-256, SHA-384 and SHA-512 cryptographic hashes using the browser's Web Crypto API."
-        />
-      </section>
+      <ToolHeader
+        toolId="hash-generator"
+        description="Generate SHA-256, SHA-384 and SHA-512 cryptographic hashes using the browser's Web Crypto API."
+      />
 
       {/* Configuration */}
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
@@ -212,6 +189,12 @@ export function HashGenerator() {
         </Button>
       </section>
 
+      {errorMessage && (
+        <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
+          {errorMessage}
+        </div>
+      )}
+
       {/* Output */}
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex items-center justify-between border-b border-border p-4">
@@ -271,24 +254,9 @@ export function HashGenerator() {
       </section>
 
       {/* Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            feedback?.error
-              ? "text-red-500"
-              : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {feedback?.message ?? "Ready"}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }

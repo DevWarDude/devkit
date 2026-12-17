@@ -1,16 +1,15 @@
 "use client";
 
 import { useState } from "react";
-
 import { Diff, ArrowLeftRight, ArrowRight, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { FavoriteButton } from "@/components/shared/favorite-button";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 import { compareText, type DiffResult } from "../lib/compare-text";
 
 import { DiffResults } from "./diff-results";
-import { ToolHeader } from "@/components/shared/tool-header";
 
 const EXAMPLE_ORIGINAL = `{
   "name": "DevKit",
@@ -37,14 +36,11 @@ export function TextDiff() {
 
   const [changesOnly, setChangesOnly] = useState(false);
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   function resetResults() {
     setResult(null);
-    setFeedback(null);
+    setErrorMessage(null);
   }
 
   function updateOriginal(value: string) {
@@ -58,6 +54,8 @@ export function TextDiff() {
   }
 
   function compare() {
+    setErrorMessage(null);
+
     try {
       const comparison = compareText(original, modified);
 
@@ -66,20 +64,21 @@ export function TextDiff() {
       const identical =
         comparison.additions === 0 && comparison.deletions === 0;
 
-      setFeedback({
-        message: identical
-          ? "No differences found after line-ending normalization."
-          : "Comparison completed successfully.",
-        error: false,
-      });
+      if (identical) {
+        toast.success("No differences found after line-ending normalization.");
+      } else {
+        toast.success("Comparison completed successfully.", {
+          description: `${comparison.additions} additions · ${comparison.deletions} deletions`,
+        });
+      }
     } catch (error) {
       setResult(null);
 
-      setFeedback({
-        message:
-          error instanceof Error ? error.message : "Unable to compare text.",
-        error: true,
-      });
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to compare text.",
+      );
+
+      toast.error("Unable to compare text.");
     }
   }
 
@@ -107,21 +106,11 @@ export function TextDiff() {
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <Diff className="size-6" />
-          </div>
-
-          <FavoriteButton toolId="text-diff" toolName="Text Diff" />
-        </div>
-
-        <ToolHeader
-          toolId="text-diff"
-          title="Text Diff Checker"
-          description="Compare text and code side by side with highlighted additions, deletions and change statistics."
-        />
-      </section>
+      <ToolHeader
+        toolId="text-diff"
+        title="Text Diff Checker"
+        description="Compare text and code side by side with highlighted additions, deletions and change statistics."
+      />
 
       {/* Actions */}
       <section className="flex flex-wrap items-center gap-3">
@@ -144,6 +133,14 @@ export function TextDiff() {
           Clear all
         </Button>
       </section>
+      {errorMessage && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {errorMessage}
+        </div>
+      )}
 
       {/* Text editors */}
       <section className="grid gap-4 xl:grid-cols-2">
@@ -257,25 +254,9 @@ export function TextDiff() {
         </p>
       </section>
 
-      {/* Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            feedback?.error
-              ? "text-red-500"
-              : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {feedback?.message ?? "Ready"}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }

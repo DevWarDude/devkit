@@ -4,8 +4,10 @@ import { useState } from "react";
 
 import { CodeXml, Copy, RotateCcw, SlidersHorizontal, Eye } from "lucide-react";
 
+import { toast } from "sonner";
+
 import { Button } from "@/components/ui/button";
-import { FavoriteButton } from "@/components/shared/favorite-button";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 import {
   DEFAULT_CSS_SETTINGS,
@@ -13,7 +15,6 @@ import {
   generateCssProperties,
   type CssSettings,
 } from "../lib/css-utils";
-import { ToolHeader } from "@/components/shared/tool-header";
 
 type RangeControlProps = {
   label: string;
@@ -85,11 +86,6 @@ function ColorControl({ label, value, onChange }: ColorControlProps) {
 export function CssPlayground() {
   const [settings, setSettings] = useState<CssSettings>(DEFAULT_CSS_SETTINGS);
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
-
   const previewStyle = generateCssProperties(settings);
   const cssCode = generateCssCode(settings);
 
@@ -98,52 +94,31 @@ export function CssPlayground() {
       ...previous,
       [key]: value,
     }));
-
-    setFeedback(null);
   }
 
   function reset() {
     setSettings({ ...DEFAULT_CSS_SETTINGS });
 
-    setFeedback({
-      message: "Settings reset successfully.",
-      error: false,
-    });
+    toast.success("Settings reset successfully.");
   }
 
   async function copyCss() {
     try {
       await navigator.clipboard.writeText(cssCode);
 
-      setFeedback({
-        message: "CSS copied to clipboard.",
-        error: false,
-      });
+      toast.success("CSS copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy CSS.",
-        error: true,
-      });
+      toast.error("Unable to copy CSS.");
     }
   }
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <CodeXml className="size-6" />
-          </div>
-
-          <FavoriteButton toolId="css-playground" toolName="CSS Playground" />
-        </div>
-
-        <ToolHeader
-          toolId="css-playground"
-          description="Experiment with gradients, shadows, borders and spacing using live previews and reusable CSS generation."
-        />
-      </section>
+      <ToolHeader
+        toolId="css-playground"
+        description="Experiment with gradients, shadows, borders and spacing using live previews and reusable CSS generation."
+      />
 
       {/* Actions */}
       <section className="flex flex-wrap items-center gap-3">
@@ -411,25 +386,9 @@ export function CssPlayground() {
         </p>
       </section>
 
-      {/* Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            feedback?.error
-              ? "text-red-500"
-              : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {feedback?.message ?? "Ready"}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }

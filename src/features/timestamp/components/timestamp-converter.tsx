@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { Clock, Copy, RefreshCw, ArrowRight, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { ToolHeader } from "@/components/shared/tool-header";
-import { ToolStatus } from "@/components/shared/tool-status";
+
 import {
   convertTimestamp,
   type TimestampMode,
@@ -58,16 +59,13 @@ export function TimestampConverter() {
 
   const [result, setResult] = useState<TimestampResult | null>(null);
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const selectedMode = MODES.find((item) => item.value === mode);
 
   function resetOutput() {
     setResult(null);
-    setFeedback(null);
+    setErrorMessage(null);
   }
 
   function updateInput(value: string) {
@@ -76,25 +74,22 @@ export function TimestampConverter() {
   }
 
   function convert(value = input, selectedMode = mode) {
+    setErrorMessage(null);
+
     try {
       const converted = convertTimestamp(value, selectedMode);
 
       setResult(converted);
 
-      setFeedback({
-        message: "Timestamp converted successfully.",
-        error: false,
-      });
+      toast.success("Timestamp converted successfully.");
     } catch (error) {
       setResult(null);
 
-      setFeedback({
-        message:
-          error instanceof Error
-            ? error.message
-            : "Unable to convert timestamp.",
-        error: true,
-      });
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to convert timestamp.",
+      );
+
+      toast.error("Unable to convert timestamp.");
     }
   }
 
@@ -117,18 +112,11 @@ export function TimestampConverter() {
     try {
       await navigator.clipboard.writeText(value);
 
-      setFeedback({
-        message: "Copied to clipboard.",
-        error: false,
-      });
+      toast.success("Copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy result.",
-        error: true,
-      });
+      toast.error("Unable to copy result.");
     }
   }
-
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
@@ -213,6 +201,15 @@ export function TimestampConverter() {
             Clear
           </Button>
         </div>
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="mt-4 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+          >
+            {errorMessage}
+          </div>
+        )}
       </section>
 
       {/* Results */}
@@ -278,11 +275,9 @@ export function TimestampConverter() {
         </p>
       </section>
 
-      {/* Status */}
-      <ToolStatus
-        message={feedback?.message ?? "Ready"}
-        tone={feedback?.error ? "error" : feedback ? "success" : "neutral"}
-      />
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }

@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Palette, Copy, Trash2 } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { FavoriteButton } from "@/components/shared/favorite-button";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 import { parseColor, formatColor } from "../lib/color-utils";
-import { ToolHeader } from "@/components/shared/tool-header";
 
 const DEFAULT_COLOR = "#8B5CF6";
 
@@ -51,16 +51,10 @@ function getConversion(input: string) {
 export function ColorConverter() {
   const [input, setInput] = useState(DEFAULT_COLOR);
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
-
   const { color, values, error } = getConversion(input);
 
   function updateInput(value: string) {
     setInput(value);
-    setFeedback(null);
   }
 
   function updatePicker(value: string) {
@@ -89,35 +83,19 @@ export function ColorConverter() {
     try {
       await navigator.clipboard.writeText(value);
 
-      setFeedback({
-        message: "Color copied to clipboard.",
-        error: false,
-      });
+      toast.success("Color copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy color.",
-        error: true,
-      });
+      toast.error("Unable to copy color.");
     }
   }
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <Palette className="size-6" />
-          </div>
-
-          <FavoriteButton toolId="color-converter" toolName="Color Converter" />
-        </div>
-
-        <ToolHeader
-          toolId="color-converter"
-          description="Convert HEX, RGB and HSL colors with interactive color picking, live previews and opacity controls."
-        />
-      </section>
+      <ToolHeader
+        toolId="color-converter"
+        description="Convert HEX, RGB and HSL colors with interactive color picking, live previews and opacity controls."
+      />
 
       {/* Color input */}
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
@@ -323,25 +301,9 @@ export function ColorConverter() {
         </p>
       </section>
 
-      {/* Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            error || feedback?.error
-              ? "text-red-500"
-              : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {error ?? feedback?.message ?? (values ? "Valid color" : "Ready")}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }

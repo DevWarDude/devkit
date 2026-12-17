@@ -1,17 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Binary, ArrowRight, ArrowLeftRight, Copy, Trash2 } from "lucide-react";
+import { ArrowRight, ArrowLeftRight, Copy, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { FavoriteButton } from "@/components/shared/favorite-button";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 import {
   encodeBase64,
   decodeBase64,
   type Base64Variant,
 } from "../lib/base64-utils";
-import { ToolHeader } from "@/components/shared/tool-header";
 
 type ConversionMode = "encode" | "decode";
 
@@ -23,14 +23,11 @@ export function Base64Converter() {
 
   const [variant, setVariant] = useState<Base64Variant>("standard");
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   function resetOutput() {
     setOutput(null);
-    setFeedback(null);
+    setErrorMessage(null);
   }
 
   function updateInput(value: string) {
@@ -49,6 +46,8 @@ export function Base64Converter() {
   }
 
   function convert() {
+    setErrorMessage(null);
+
     try {
       const result =
         mode === "encode"
@@ -57,21 +56,21 @@ export function Base64Converter() {
 
       setOutput(result);
 
-      setFeedback({
-        message:
-          mode === "encode"
-            ? "Text encoded successfully."
-            : "Text decoded successfully.",
-        error: false,
-      });
+      toast.success(
+        mode === "encode"
+          ? "Text encoded successfully."
+          : "Text decoded successfully.",
+      );
     } catch (error) {
       setOutput(null);
 
-      setFeedback({
-        message:
-          error instanceof Error ? error.message : "Unable to convert input.",
-        error: true,
-      });
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to convert input.",
+      );
+
+      toast.error(
+        mode === "encode" ? "Unable to encode text." : "Unable to decode text.",
+      );
     }
   }
 
@@ -79,7 +78,6 @@ export function Base64Converter() {
     if (output === null) return;
 
     setInput(output);
-
     setMode(mode === "encode" ? "decode" : "encode");
 
     resetOutput();
@@ -97,35 +95,18 @@ export function Base64Converter() {
     try {
       await navigator.clipboard.writeText(output);
 
-      setFeedback({
-        message: "Copied to clipboard.",
-        error: false,
-      });
+      toast.success("Copied to clipboard.");
     } catch {
-      setFeedback({
-        message: "Unable to copy output.",
-        error: true,
-      });
+      toast.error("Unable to copy output.");
     }
   }
-
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <Binary className="size-6" />
-          </div>
-
-          <FavoriteButton toolId="base64" toolName="Base64 Converter" />
-        </div>
-
-        <ToolHeader
-          toolId="base64"
-          description="Encode and decode standard Base64 and Base64URL strings with full Unicode support."
-        />
-      </section>
+      <ToolHeader
+        toolId="base64"
+        description="Encode and decode standard Base64 and Base64URL strings with full Unicode support."
+      />
 
       {/* Configuration */}
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
@@ -193,6 +174,15 @@ export function Base64Converter() {
           Load example
         </Button>
       </section>
+
+      {errorMessage && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {errorMessage}
+        </div>
+      )}
 
       {/* Input and output */}
       <section className="grid gap-4 xl:grid-cols-2">
@@ -274,24 +264,9 @@ export function Base64Converter() {
       </section>
 
       {/* Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            feedback?.error
-              ? "text-red-500"
-              : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {feedback?.message ?? "Ready"}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      <p className="text-right text-xs text-muted-foreground">
+        Processed locally · No data uploaded
+      </p>
     </div>
   );
 }
