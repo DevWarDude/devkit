@@ -10,15 +10,17 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "monaco:workers": "esbuild node_modules/monaco-editor/esm/vs/editor/editor.worker.js node_modules/monaco-editor/esm/vs/language/json/json.worker.js --bundle --format=esm --platform=browser --minify --legal-comments=eof --entry-names=[name] --outdir=public/monaco-workers",
-    "predev": "npm run monaco:workers",
-    "prebuild": "npm run monaco:workers",
+    "predev": "npm run security:monaco && npm run monaco:workers",
+    "prebuild": "npm run security:monaco && npm run monaco:workers",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run format:check && npm run lint && npm run test && npm run build",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report",
-    "check:full": "npm run format:check && npm run lint && npm run test && npm run test:e2e"
+    "check:full": "npm run format:check && npm run lint && npm run test && npm run test:e2e",
+    "security:monaco": "node scripts/patch-monaco-security.mjs",
+    "postinstall": "npm run security:monaco"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -27,9 +29,10 @@
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "diff": "^9.0.0",
+    "dompurify": "3.5.1",
     "jsonc-parser": "^3.3.1",
     "lucide-react": "^1.93.0",
-    "monaco-editor": "^0.58.0",
+    "monaco-editor": "0.58.0",
     "next": "16.5.2",
     "next-themes": "^0.4.6",
     "react": "19.3.1",
@@ -39,6 +42,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
@@ -53,5 +57,10 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "monaco-editor": {
+      "dompurify": "3.5.1"
+    }
   }
 }
