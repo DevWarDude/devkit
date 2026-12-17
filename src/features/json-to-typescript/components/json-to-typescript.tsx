@@ -87,14 +87,14 @@ export function JsonToTypeScript() {
         </Button>
       </section>
 
-        {errorMessage && (
-          <div
-            role="alert"
-            className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
-          >
-            {errorMessage}
-          </div>
-        )}
+      {errorMessage && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {errorMessage}
+        </div>
+      )}
 
       <section className="grid gap-4 xl:grid-cols-2">
         {/* JSON input */}
@@ -115,8 +115,6 @@ export function JsonToTypeScript() {
             onChange={updateInput}
           />
         </div>
-
-
 
         {/* TypeScript output */}
         <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">

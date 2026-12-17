@@ -21,6 +21,8 @@ requiring a backend, database or user account.
 - Isolated Web Worker execution
 - Automated unit and browser testing
 - Static deployment architecture
+- Accessible toast notifications with Sonner
+- Persistent inline validation errors
 
 ## Developer Tools
 
@@ -57,6 +59,7 @@ requiring a backend, database or user account.
 | axe-core       | Automated accessibility testing             |
 | ESLint         | Code quality                                |
 | Prettier       | Code formatting                             |
+| Sonner         | Global toast notifications                  |
 
 ## Architecture
 
