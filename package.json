@@ -14,7 +14,11 @@
     "prebuild": "npm run monaco:workers",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run format:check && npm run lint && npm run test && npm run build"
+    "check": "npm run format:check && npm run lint && npm run test && npm run build",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report",
+    "check:full": "npm run format:check && npm run lint && npm run test && npm run test:e2e"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -35,6 +39,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",

@@ -25,7 +25,7 @@ export function FavoriteButton({ toolId, toolName }: FavoriteButtonProps) {
     <button
       type="button"
       onClick={() => toggleFavorite(toolId)}
-      aria-label={label}
+      aria-label={`Favorite ${toolName}`}
       aria-pressed={isFavorite}
       title={label}
       className={cn(

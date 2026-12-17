@@ -43,3 +43,7 @@ next-env.d.ts
 /public/monaco-workers/
 coverage/
 .vitest/
+
+playwright-report/
+test-results/
+playwright/.cache/
