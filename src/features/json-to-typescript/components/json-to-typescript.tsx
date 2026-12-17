@@ -8,6 +8,7 @@ import { CodeEditor } from "@/components/editor/code-editor";
 import { FavoriteButton } from "@/components/shared/favorite-button";
 
 import { generateTypeScript } from "../lib/type-generator";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 const EXAMPLE_JSON = JSON.stringify(
   {
@@ -92,13 +93,10 @@ export function JsonToTypeScript() {
           />
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight">
-          JSON to TypeScript
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Generate TypeScript types from JSON directly in your browser.
-        </p>
+        <ToolHeader
+          toolId="json-to-typescript"
+          description="Generate TypeScript types from JSON data with automatic type inference and nested object support."
+        />
       </section>
 
       <section className="flex flex-wrap items-center gap-3">

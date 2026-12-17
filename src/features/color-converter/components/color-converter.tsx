@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FavoriteButton } from "@/components/shared/favorite-button";
 
 import { parseColor, formatColor } from "../lib/color-utils";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 const DEFAULT_COLOR = "#8B5CF6";
 
@@ -112,14 +113,10 @@ export function ColorConverter() {
           <FavoriteButton toolId="color-converter" toolName="Color Converter" />
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Color Converter
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Convert HEX, RGB and HSL colors with live previews and opacity
-          controls.
-        </p>
+        <ToolHeader
+          toolId="color-converter"
+          description="Convert HEX, RGB and HSL colors with interactive color picking, live previews and opacity controls."
+        />
       </section>
 
       {/* Color input */}

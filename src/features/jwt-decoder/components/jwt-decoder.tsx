@@ -8,6 +8,7 @@ import { CodeEditor } from "@/components/editor/code-editor";
 import { FavoriteButton } from "@/components/shared/favorite-button";
 
 import { decodeJwt, type DecodedJwt } from "../lib/decode-jwt";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 const EXAMPLE_TOKEN = "eyJhbGciOiJub25lIn0.eyJzdWIiOiIxMjMifQ.";
 
@@ -74,11 +75,10 @@ export function JwtDecoder() {
           <FavoriteButton toolId="jwt-decoder" toolName="JWT Decoder" />
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight">JWT Decoder</h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Inspect JWT headers and payloads directly in your browser.
-        </p>
+        <ToolHeader
+          toolId="jwt-decoder"
+          description="Decode JSON Web Tokens and inspect their headers, payloads and signature segments without uploading sensitive data."
+        />
       </section>
 
       {/* Security notice */}

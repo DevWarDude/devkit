@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { FavoriteButton } from "@/components/shared/favorite-button";
 
 import { generateUuids, MAX_UUID_COUNT } from "../lib/generate-uuid";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 export function UuidGenerator() {
   const [count, setCount] = useState("1");
@@ -75,14 +76,10 @@ export function UuidGenerator() {
           <FavoriteButton toolId="uuid-generator" toolName="UUID Generator" />
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight">
-          UUID Generator
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Generate cryptographically secure UUID v4 identifiers directly in your
-          browser.
-        </p>
+        <ToolHeader
+          toolId="uuid-generator"
+          description="Generate cryptographically secure UUID v4 identifiers individually or in batches."
+        />
       </section>
 
       {/* Configuration */}

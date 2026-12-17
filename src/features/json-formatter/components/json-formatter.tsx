@@ -12,6 +12,7 @@ import {
   validateJson,
   type Indentation,
 } from "../lib/json-utils";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 export function JsonFormatter() {
   const [input, setInput] = useState("");
@@ -72,19 +73,10 @@ export function JsonFormatter() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
-      <section>
-        <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-          <Braces className="size-6" />
-        </div>
-
-        <h1 className="text-3xl font-semibold tracking-tight">
-          JSON Formatter
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Format, validate and minify JSON directly in your browser.
-        </p>
-      </section>
+      <ToolHeader
+        toolId="json-formatter"
+        description="Format, validate and minify JSON with an interactive code editor, directly in your browser."
+      />
 
       <section className="flex flex-wrap items-center gap-3">
         <Button onClick={() => run("format")}>Format</Button>

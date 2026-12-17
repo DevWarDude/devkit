@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FavoriteButton } from "@/components/shared/favorite-button";
 
 import { encodeUrl, decodeUrl, type UrlEncodingMode } from "../lib/url-utils";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 type Operation = "encode" | "decode";
 
@@ -118,14 +119,10 @@ export function UrlEncoder() {
           <FavoriteButton toolId="url-encoder" toolName="URL Encoder" />
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight">
-          URL Encoder & Decoder
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Encode and decode URLs and query parameter values directly in your
-          browser.
-        </p>
+        <ToolHeader
+          toolId="url-encoder"
+          description="Encode and decode URLs, URI components and form values safely and accurately."
+        />
       </section>
 
       {/* Configuration */}

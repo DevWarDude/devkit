@@ -11,6 +11,7 @@ import {
   decodeBase64,
   type Base64Variant,
 } from "../lib/base64-utils";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 type ConversionMode = "encode" | "decode";
 
@@ -120,13 +121,10 @@ export function Base64Converter() {
           <FavoriteButton toolId="base64" toolName="Base64 Converter" />
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Base64 Converter
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Encode and decode Base64 strings directly in your browser.
-        </p>
+        <ToolHeader
+          toolId="base64"
+          description="Encode and decode standard Base64 and Base64URL strings with full Unicode support."
+        />
       </section>
 
       {/* Configuration */}

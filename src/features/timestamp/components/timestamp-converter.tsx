@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Clock, Copy, RefreshCw, ArrowRight, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { FavoriteButton } from "@/components/shared/favorite-button";
-
+import { ToolHeader } from "@/components/shared/tool-header";
+import { ToolStatus } from "@/components/shared/tool-status";
 import {
   convertTimestamp,
   type TimestampMode,
@@ -132,24 +132,10 @@ export function TimestampConverter() {
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <Clock className="size-6" />
-          </div>
-
-          <FavoriteButton toolId="timestamp" toolName="Timestamp Converter" />
-        </div>
-
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Timestamp Converter
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Convert Unix timestamps, ISO dates, UTC and local time directly in
-          your browser.
-        </p>
-      </section>
+      <ToolHeader
+        toolId="timestamp"
+        description="Convert Unix timestamps, ISO dates, UTC and local time directly in your browser."
+      />
 
       {/* Configuration and input */}
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
@@ -293,24 +279,10 @@ export function TimestampConverter() {
       </section>
 
       {/* Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            feedback?.error
-              ? "text-red-500"
-              : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {feedback?.message ?? "Ready"}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · No data uploaded
-        </span>
-      </div>
+      <ToolStatus
+        message={feedback?.message ?? "Ready"}
+        tone={feedback?.error ? "error" : feedback ? "success" : "neutral"}
+      />
     </div>
   );
 }

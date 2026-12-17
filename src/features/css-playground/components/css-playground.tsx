@@ -13,6 +13,7 @@ import {
   generateCssProperties,
   type CssSettings,
 } from "../lib/css-utils";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 type RangeControlProps = {
   label: string;
@@ -138,14 +139,10 @@ export function CssPlayground() {
           <FavoriteButton toolId="css-playground" toolName="CSS Playground" />
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight">
-          CSS Playground
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Experiment with CSS properties, preview changes instantly and generate
-          reusable CSS code.
-        </p>
+        <ToolHeader
+          toolId="css-playground"
+          description="Experiment with gradients, shadows, borders and spacing using live previews and reusable CSS generation."
+        />
       </section>
 
       {/* Actions */}

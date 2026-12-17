@@ -12,6 +12,7 @@ import {
   type HashAlgorithm,
   type HashResult,
 } from "../lib/generate-hash";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 type OutputFormat = "hex" | "base64";
 
@@ -106,13 +107,10 @@ export function HashGenerator() {
           <FavoriteButton toolId="hash-generator" toolName="Hash Generator" />
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Hash Generator
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Generate cryptographic hashes directly in your browser.
-        </p>
+        <ToolHeader
+          toolId="hash-generator"
+          description="Generate SHA-256, SHA-384 and SHA-512 cryptographic hashes using the browser's Web Crypto API."
+        />
       </section>
 
       {/* Configuration */}

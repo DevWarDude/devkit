@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { runRegex, type RegexResult } from "../lib/run-regex";
 
 import { RegexResults } from "./regex-results";
+import { ToolHeader } from "@/components/shared/tool-header";
+import { ToolStatus } from "@/components/shared/tool-status";
 
 const FLAGS = [
   { value: "g", description: "Global search" },
@@ -182,24 +184,10 @@ export function RegexPlayground() {
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
       {/* Tool header */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <Regex className="size-6" />
-          </div>
-
-          <FavoriteButton toolId="regex" toolName="Regex Playground" />
-        </div>
-
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Regex Playground
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Build, test and debug JavaScript regular expressions directly in your
-          browser.
-        </p>
-      </section>
+      <ToolHeader
+        toolId="regex"
+        description="Build, test and debug JavaScript regular expressions directly in your browser."
+      />
 
       {/* Regular expression */}
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
@@ -351,24 +339,19 @@ export function RegexPlayground() {
       )}
 
       {/* Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span
-          role="status"
-          className={
-            feedback?.error
-              ? "text-red-500"
+      <ToolStatus
+        message={pending ? "Evaluating..." : (feedback?.message ?? "Ready")}
+        tone={
+          pending
+            ? "neutral"
+            : feedback?.error
+              ? "error"
               : feedback
-                ? "text-emerald-500"
-                : "text-muted-foreground"
-          }
-        >
-          {pending ? "Evaluating..." : (feedback?.message ?? "Ready")}
-        </span>
-
-        <span className="text-muted-foreground">
-          Processed locally · Worker execution
-        </span>
-      </div>
+                ? "success"
+                : "neutral"
+        }
+        detail="Isolated worker execution"
+      />
     </div>
   );
 }

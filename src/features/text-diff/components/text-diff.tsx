@@ -10,6 +10,7 @@ import { FavoriteButton } from "@/components/shared/favorite-button";
 import { compareText, type DiffResult } from "../lib/compare-text";
 
 import { DiffResults } from "./diff-results";
+import { ToolHeader } from "@/components/shared/tool-header";
 
 const EXAMPLE_ORIGINAL = `{
   "name": "DevKit",
@@ -115,14 +116,11 @@ export function TextDiff() {
           <FavoriteButton toolId="text-diff" toolName="Text Diff" />
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Text Diff Checker
-        </h1>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Compare text, identify changes and inspect additions and deletions
-          directly in your browser.
-        </p>
+        <ToolHeader
+          toolId="text-diff"
+          title="Text Diff Checker"
+          description="Compare text and code side by side with highlighted additions, deletions and change statistics."
+        />
       </section>
 
       {/* Actions */}
