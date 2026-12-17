@@ -1,111 +1,202 @@
-import { ArrowUpRight, ShieldCheck, Zap } from "lucide-react";
-import { toolGroups, tools } from "@/config/tools";
-import { FavoriteButton } from "@/components/shared/favorite-button";
-import { WorkspaceShortcuts } from "@/components/shared/workspace-shortcuts";
 import Link from "next/link";
 
-export default function Home() {
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ShieldCheck,
+  Layers3,
+  Zap,
+  Command,
+} from "lucide-react";
+
+import { toolGroups, tools } from "@/config/tools";
+import { WorkspaceShortcuts } from "@/components/shared/workspace-shortcuts";
+
+export default function HomePage() {
+  const availableTools = tools.filter((tool) => tool.href);
+
   return (
-    <div className="mx-auto max-w-7xl space-y-10 px-5 py-10 lg:px-8 lg:py-12">
-      <section>
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
-          <Zap className="size-3.5 text-primary" />
-          Built for developers
+    <div className="mx-auto max-w-7xl space-y-10 px-5 py-10 lg:px-8">
+      {/* Welcome section */}
+      <section className="relative isolate overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 -right-24 -z-10 size-[420px] rounded-full bg-primary/15 blur-3xl"
+        />
+
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
+          <Zap className="size-3.5" />
+          Your developer workspace
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Your developer toolkit.
+        <h1 className="mt-6 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+          Everything you need.
+          <br />
+          <span className="text-primary">Right in your browser.</span>
         </h1>
 
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Everything you need. Right where you need it. A collection of everyday
-          development utilities designed to run directly in your browser.
+        <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          A collection of fast, privacy-focused developer utilities. Format,
+          convert, generate and debug without leaving your workspace.
         </p>
+
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <a
+            href="#all-tools"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            Explore tools
+            <ArrowDown className="size-4" />
+          </a>
+
+          <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
+            Quick search
+            <kbd className="rounded border border-border bg-background px-2 py-1 font-mono">
+              Ctrl / ⌘ + K
+            </kbd>
+          </div>
+        </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-border bg-card p-5">
-          <p className="text-sm text-muted-foreground">Planned tools</p>
+      {/* Workspace statistics */}
+      <section
+        aria-label="Workspace overview"
+        className="grid gap-4 sm:grid-cols-3"
+      >
+        <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-5">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Layers3 className="size-5" />
+          </div>
 
-          <p className="mt-2 text-3xl font-semibold">{tools.length}</p>
+          <div>
+            <p className="text-xs text-muted-foreground">Available tools</p>
 
-          <p className="mt-2 text-xs text-muted-foreground">
-            Across {toolGroups.length} categories
-          </p>
+            <p className="mt-1 text-2xl font-semibold">
+              {availableTools.length}
+            </p>
+          </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5">
-          <ShieldCheck className="mb-3 size-5 text-emerald-500" />
+        <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-5">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <ShieldCheck className="size-5" />
+          </div>
 
-          <p className="font-medium">Privacy first</p>
+          <div>
+            <p className="text-xs text-muted-foreground">Processing</p>
+
+            <p className="mt-1 text-lg font-semibold">Local-first</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-5">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <Command className="size-5" />
+          </div>
+
+          <div>
+            <p className="text-xs text-muted-foreground">Access</p>
+
+            <p className="mt-1 text-lg font-semibold">No account required</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Favorites and recently used tools */}
+      <WorkspaceShortcuts />
+
+      {/* All developer tools */}
+      <section id="all-tools" className="scroll-mt-24 space-y-8">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            All developer tools
+          </h2>
 
           <p className="mt-2 text-sm text-muted-foreground">
-            Designed to process your data locally. No account required.
+            Find the right utility for your workflow.
+          </p>
+        </div>
+
+        {toolGroups.map((group) => (
+          <section key={group.id} className="space-y-4">
+            <div className="flex items-center gap-3">
+              <h3 className="text-sm font-semibold">{group.name}</h3>
+
+              <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                {group.tools.length}
+              </span>
+
+              <div className="h-px flex-1 bg-border" />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {group.tools.map((tool) => {
+                const Icon = tool.icon;
+
+                const content = (
+                  <>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex size-11 items-center justify-center rounded-xl border border-border bg-background text-primary transition-colors group-hover:border-primary/30 group-hover:bg-primary/10">
+                        <Icon className="size-5" />
+                      </div>
+
+                      {tool.href && (
+                        <ArrowUpRight className="size-4 text-muted-foreground transition-colors group-hover:text-primary" />
+                      )}
+                    </div>
+
+                    <h4 className="mt-5 font-semibold">{tool.name}</h4>
+
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      {tool.description}
+                    </p>
+                  </>
+                );
+
+                if (!tool.href) {
+                  return (
+                    <div
+                      key={tool.id}
+                      className="rounded-xl border border-border bg-card p-5 opacity-60"
+                    >
+                      {content}
+
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        Coming soon
+                      </p>
+                    </div>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={tool.id}
+                    href={tool.href}
+                    className="group block rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40 hover:bg-accent/30 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    {content}
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </section>
+
+      {/* Privacy information */}
+      <section className="flex items-start gap-4 rounded-xl border border-border bg-muted/20 p-5">
+        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+
+        <div>
+          <h2 className="text-sm font-semibold">Your data stays yours.</h2>
+
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            DevKit processes tool inputs locally in your browser. Workspace
+            preferences are saved locally so you can quickly return to your
+            favorite tools.
           </p>
         </div>
       </section>
-
-      {toolGroups.map((group) => (
-        <section key={group.id}>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold tracking-tight">
-              {group.name}
-            </h2>
-
-            <span className="text-xs text-muted-foreground">
-              {group.tools.length} tools
-            </span>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {group.tools.map((tool) => {
-              const Icon = tool.icon;
-
-              return (
-                <article
-                  key={tool.id}
-                  className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
-                >
-                  <div className="mb-5 flex items-start justify-between">
-                    <div className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                      <Icon className="size-5" />
-                    </div>
-
-                    {tool.href ? (
-                      <FavoriteButton toolId={tool.id} toolName={tool.name} />
-                    ) : (
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="size-4 text-muted-foreground"
-                      />
-                    )}
-                  </div>
-
-                  <h3 className="font-medium">{tool.name}</h3>
-
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {tool.description}
-                  </p>
-
-                  {tool.href ? (
-                    <Link
-                      href={tool.href}
-                      className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
-                    >
-                      Open tool →
-                    </Link>
-                  ) : (
-                    <span className="mt-4 inline-block text-xs text-muted-foreground">
-                      Coming soon
-                    </span>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      ))}
-      <WorkspaceShortcuts />
     </div>
   );
 }
