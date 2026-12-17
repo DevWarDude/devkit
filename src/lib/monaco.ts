@@ -1,5 +1,8 @@
-import * as monaco from "monaco-editor";
+import * as monaco from "monaco-editor/editor";
 import { loader } from "@monaco-editor/react";
+
+import "monaco-editor/features/register.all";
+
 import { jsonDefaults } from "monaco-editor/languages/features/json/register";
 
 globalThis.MonacoEnvironment = {

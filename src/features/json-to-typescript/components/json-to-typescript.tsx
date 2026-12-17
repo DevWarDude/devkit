@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Copy, FileCode, Trash2 } from "lucide-react";
-
+import { ArrowRight, Copy, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CodeEditor } from "@/components/editor/code-editor";
-import { FavoriteButton } from "@/components/shared/favorite-button";
-
+import { CodeViewer } from "@/components/editor/code-viewer";
 import { generateTypeScript } from "../lib/type-generator";
 import { ToolHeader } from "@/components/shared/tool-header";
 
@@ -81,23 +79,10 @@ export function JsonToTypeScript() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <FileCode className="size-6" />
-          </div>
-
-          <FavoriteButton
-            toolId="json-to-typescript"
-            toolName="JSON to TypeScript"
-          />
-        </div>
-
-        <ToolHeader
-          toolId="json-to-typescript"
-          description="Generate TypeScript types from JSON data with automatic type inference and nested object support."
-        />
-      </section>
+      <ToolHeader
+        toolId="json-to-typescript"
+        description="Generate TypeScript types from JSON data with automatic type inference and nested object support."
+      />
 
       <section className="flex flex-wrap items-center gap-3">
         <Button onClick={convert}>
@@ -146,11 +131,10 @@ export function JsonToTypeScript() {
             </Button>
           </div>
 
-          <CodeEditor
+          <CodeViewer
             label="TypeScript output"
-            language="plaintext"
             value={output}
-            readOnly
+            placeholder="Your generated TypeScript types will appear here..."
           />
         </div>
       </section>

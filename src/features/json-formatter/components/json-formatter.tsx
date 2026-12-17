@@ -5,6 +5,7 @@ import { Copy, Trash2 } from "lucide-react";
 import { CodeEditor } from "@/components/editor/code-editor";
 
 import { Button } from "@/components/ui/button";
+import { CodeViewer } from "@/components/editor/code-viewer";
 
 import {
   formatJson,
@@ -107,9 +108,7 @@ export function JsonFormatter() {
       <section className="grid gap-4 xl:grid-cols-2">
         <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
           <div className="flex h-14 items-center justify-between border-b border-border px-4">
-            <label htmlFor="json-input" className="text-sm font-medium">
-              Input
-            </label>
+            <span className="text-sm font-medium">Input</span>
 
             <Button variant="ghost" size="sm" onClick={clear}>
               <Trash2 className="size-4" />
@@ -131,9 +130,7 @@ export function JsonFormatter() {
 
         <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
           <div className="flex h-14 items-center justify-between border-b border-border px-4">
-            <label htmlFor="json-output" className="text-sm font-medium">
-              Output
-            </label>
+            <span className="text-sm font-medium">Output</span>
 
             <Button
               variant="ghost"
@@ -146,11 +143,10 @@ export function JsonFormatter() {
             </Button>
           </div>
 
-          <CodeEditor
+          <CodeViewer
             label="JSON output"
-            language="json"
             value={output}
-            readOnly
+            placeholder="Your formatted JSON will appear here..."
           />
         </div>
       </section>

@@ -51,6 +51,7 @@ export function AppSidebar({ collapsed = false, onNavigate }: AppSidebarProps) {
           <Link
             href="/"
             onClick={onNavigate}
+
             aria-label="Dashboard"
             aria-current={isActive("/") ? "page" : undefined}
             title={collapsed ? "Dashboard" : undefined}
@@ -108,6 +109,7 @@ export function AppSidebar({ collapsed = false, onNavigate }: AppSidebarProps) {
                   <Link
                     key={tool.id}
                     href={tool.href}
+                    prefetch={false}
                     onClick={onNavigate}
                     aria-label={tool.name}
                     aria-current={active ? "page" : undefined}

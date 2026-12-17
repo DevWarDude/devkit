@@ -43,7 +43,12 @@ for (const theme of themes) {
           route === "/tools/json-formatter/" ||
           route === "/tools/json-to-typescript/"
         ) {
-          await expect(page.locator(".monaco-editor").first()).toBeVisible();
+          await expect(
+            page.getByRole("textbox", {
+              name: "JSON input",
+              exact: true,
+            }),
+          ).toBeVisible();
         }
 
         const results = await new AxeBuilder({ page })
@@ -89,4 +94,14 @@ test("command palette is keyboard accessible", async ({ page }) => {
   await expect(page).toHaveURL(/\/tools\/timestamp\/?$/);
 
   await expect(dialog).not.toBeVisible();
+});
+
+test("loads Monaco when advanced mode is enabled", async ({ page }) => {
+  await page.goto("/tools/json-formatter/");
+
+  await expect(page.locator(".monaco-editor")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Advanced editor" }).click();
+
+  await expect(page.locator(".monaco-editor").first()).toBeVisible();
 });

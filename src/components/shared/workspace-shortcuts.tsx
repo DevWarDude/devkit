@@ -20,6 +20,7 @@ function ToolLinks({ ids }: { ids: string[] }) {
           <Link
             key={tool.id}
             href={tool.href}
+            prefetch={false}
             className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-muted"
           >
             <Icon className="size-4 shrink-0 text-muted-foreground" />

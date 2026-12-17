@@ -11,7 +11,14 @@ import {
 
 import { toolGroups, tools } from "@/config/tools";
 import { WorkspaceShortcuts } from "@/components/shared/workspace-shortcuts";
+import { siteConfig } from "@/config/site";
+import { createPageMetadata } from "@/lib/page-metadata";
 
+export const metadata = createPageMetadata(
+  "/",
+  siteConfig.title,
+  siteConfig.description,
+);
 export default function HomePage() {
   const availableTools = tools.filter((tool) => tool.href);
 
@@ -172,6 +179,7 @@ export default function HomePage() {
                   <Link
                     key={tool.id}
                     href={tool.href}
+                    prefetch={false}
                     className="group block rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40 hover:bg-accent/30 focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {content}

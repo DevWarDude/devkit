@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppShell } from "@/components/layout/app-shell";
+import { siteConfig, siteUrl } from "@/config/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,8 +17,37 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DevKit — Developer Workspace",
-  description: "A privacy-first collection of everyday developer tools.",
+  metadataBase: siteUrl,
+
+  title: siteConfig.title,
+
+  description: siteConfig.description,
+
+  applicationName: siteConfig.name,
+
+  category: "technology",
+
+  authors: [{ name: "WarDude" }],
+
+  robots: {
+    index: Boolean(siteUrl),
+    follow: true,
+  },
+
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title: siteConfig.title,
+    description: siteConfig.description,
+    url: siteUrl?.href,
+    locale: "en_US",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
